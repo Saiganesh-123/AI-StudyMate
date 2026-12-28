@@ -1,0 +1,25 @@
+# Dependencies & Build Outputs
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+backend/.gradle/
+backend/build/
+backend/.env
+backend/*.log
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Sensitive / Local
+*.pem
+*.key
+.env
+.env.*
+!.env.example
