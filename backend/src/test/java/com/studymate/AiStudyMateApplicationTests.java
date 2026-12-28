@@ -173,5 +173,18 @@ class AiStudyMateApplicationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(quizPayload))
                 .andExpect(status().isServiceUnavailable());
+
+        // 9. Verify delete subject & delete account succeed cleanly despite progress FK rows
+        mockMvc.perform(delete("/api/subjects/" + subjectId)
+                        .header("Authorization", auth))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/users/me")
+                        .header("Authorization", auth))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/users/me")
+                        .header("Authorization", auth))
+                .andExpect(status().isUnauthorized());
     }
 }

@@ -4,6 +4,9 @@ import com.studymate.dto.UserDtos.*;
 import com.studymate.entity.User;
 import com.studymate.exception.BadRequestException;
 import com.studymate.exception.ResourceNotFoundException;
+import com.studymate.repository.ChatHistoryRepository;
+import com.studymate.repository.ProgressRepository;
+import com.studymate.repository.QuizAttemptRepository;
 import com.studymate.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -13,10 +16,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final ProgressRepository progressRepository;
+    private final ChatHistoryRepository chatHistoryRepository;
+    private final QuizAttemptRepository quizAttemptRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(
+            UserRepository userRepository,
+            ProgressRepository progressRepository,
+            ChatHistoryRepository chatHistoryRepository,
+            QuizAttemptRepository quizAttemptRepository,
+            PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
+        this.progressRepository = progressRepository;
+        this.chatHistoryRepository = chatHistoryRepository;
+        this.quizAttemptRepository = quizAttemptRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -71,6 +86,10 @@ public class UserService {
     @Transactional
     public void deleteAccount(Long userId) {
         User user = getEntityById(userId);
+        // Explicitly remove child rows without User-side @OneToMany cascade mappings
+        progressRepository.deleteByUserId(userId);
+        chatHistoryRepository.deleteByUserId(userId);
+        quizAttemptRepository.deleteByUserId(userId);
         userRepository.delete(user);
     }
 

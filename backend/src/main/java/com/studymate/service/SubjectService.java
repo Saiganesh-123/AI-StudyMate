@@ -7,6 +7,7 @@ import com.studymate.entity.User;
 import com.studymate.exception.ConflictException;
 import com.studymate.exception.ResourceNotFoundException;
 import com.studymate.repository.ProgressRepository;
+import com.studymate.repository.QuizRepository;
 import com.studymate.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,15 +20,18 @@ public class SubjectService {
 
     private final SubjectRepository subjectRepository;
     private final ProgressRepository progressRepository;
+    private final QuizRepository quizRepository;
     private final UserService userService;
 
     public SubjectService(
             SubjectRepository subjectRepository,
             ProgressRepository progressRepository,
+            QuizRepository quizRepository,
             UserService userService
     ) {
         this.subjectRepository = subjectRepository;
         this.progressRepository = progressRepository;
+        this.quizRepository = quizRepository;
         this.userService = userService;
     }
 
@@ -71,6 +75,9 @@ public class SubjectService {
     @Transactional
     public void deleteSubject(Long userId, Long subjectId) {
         Subject subject = getOwnedSubject(userId, subjectId);
+        // Preserve historical progress logs and quizzes while cleanly clearing FK references
+        progressRepository.clearSubjectReference(userId, subjectId);
+        quizRepository.clearSubjectReference(userId, subjectId);
         subjectRepository.delete(subject);
     }
 

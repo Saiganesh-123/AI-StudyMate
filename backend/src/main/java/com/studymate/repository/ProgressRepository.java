@@ -2,6 +2,7 @@ package com.studymate.repository;
 
 import com.studymate.entity.Progress;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -18,4 +19,12 @@ public interface ProgressRepository extends JpaRepository<Progress, Long> {
 
     @Query("SELECT COALESCE(SUM(p.studyMinutes), 0) FROM Progress p WHERE p.user.id = :userId AND p.subject.id = :subjectId")
     Long sumStudyMinutesByUserIdAndSubjectId(@Param("userId") Long userId, @Param("subjectId") Long subjectId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Progress p SET p.subject = null WHERE p.user.id = :userId AND p.subject.id = :subjectId")
+    void clearSubjectReference(@Param("userId") Long userId, @Param("subjectId") Long subjectId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("DELETE FROM Progress p WHERE p.user.id = :userId")
+    void deleteByUserId(@Param("userId") Long userId);
 }
